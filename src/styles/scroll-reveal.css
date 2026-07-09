@@ -1,0 +1,69 @@
+/* ── Homepage scroll-reveal ───────────────────────────────────────────────────
+   Sections tagged [data-reveal] (or [data-reveal-group] for staggered children)
+   fade + rise into view as they enter the viewport, driven by an
+   IntersectionObserver in index.astro.
+
+   Robustness contract:
+   - The hidden start-state applies ONLY under html.reveal-active, a class the
+     page's inline script sets before paint. No JS → class never added →
+     content renders fully visible (no FOUC, no blank sections).
+   - prefers-reduced-motion: reduce → everything shows instantly, no transitions.
+   Vibe: gentle, playful "Rainbow Pop" entrances — soft rise, no bounce/jank. */
+
+html.reveal-active [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+/* Directional variants — pick the entrance that suits each element. */
+html.reveal-active [data-reveal="left"] {
+  transform: translateX(-32px);
+}
+html.reveal-active [data-reveal="right"] {
+  transform: translateX(32px);
+}
+html.reveal-active [data-reveal="zoom"] {
+  transform: scale(0.94);
+}
+
+html.reveal-active [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Staggered group — direct children rise one after another (e.g. dragon grid). */
+html.reveal-active [data-reveal-group] > * {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: opacity, transform;
+}
+html.reveal-active [data-reveal-group].is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+html.reveal-active [data-reveal-group].is-visible > *:nth-child(1) { transition-delay: 0.05s; }
+html.reveal-active [data-reveal-group].is-visible > *:nth-child(2) { transition-delay: 0.13s; }
+html.reveal-active [data-reveal-group].is-visible > *:nth-child(3) { transition-delay: 0.21s; }
+html.reveal-active [data-reveal-group].is-visible > *:nth-child(4) { transition-delay: 0.29s; }
+html.reveal-active [data-reveal-group].is-visible > *:nth-child(5) { transition-delay: 0.37s; }
+html.reveal-active [data-reveal-group].is-visible > *:nth-child(6) { transition-delay: 0.45s; }
+html.reveal-active [data-reveal-group].is-visible > *:nth-child(7) { transition-delay: 0.53s; }
+html.reveal-active [data-reveal-group].is-visible > *:nth-child(8) { transition-delay: 0.61s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-active [data-reveal],
+  html.reveal-active [data-reveal].is-visible,
+  html.reveal-active [data-reveal-group] > *,
+  html.reveal-active [data-reveal-group].is-visible > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
