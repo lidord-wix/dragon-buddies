@@ -1,0 +1,41 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const orderId = Astro.url.searchParams.get("orderId");
+---
+
+<Layout title="Thank You">
+  <main class="py-24 md:py-32">
+    <div class="max-w-prose mx-auto px-6 text-center flex flex-col items-center gap-6">
+      <div
+        class="flex items-center justify-center w-24 h-24 rounded-full text-5xl"
+        style="background-color: var(--color-highlight);"
+        aria-hidden="true"
+      >
+        🐉
+      </div>
+      <h1 class="font-display text-4xl md:text-5xl text-ink">Yippee! Your Buddy Is On the Way!</h1>
+      <p class="font-body text-lg text-ink-soft">
+        Thank you for adopting a Dragon Buddy! Your order is confirmed and your
+        new little friend is packing its tiny bags to come meet you.
+      </p>
+      {orderId && (
+        <p
+          class="font-body text-sm text-ink-soft tracking-wide rounded-full px-5 py-2"
+          style="background-color: var(--color-paper-warm);"
+        >
+          Order ID: <span class="font-bold text-ink">{orderId}</span>
+        </p>
+      )}
+      <a href="/products" class="btn-primary mt-4">Meet More Dragons</a>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import { trackEvent } from "../utils/analytics";
+  const orderId = new URLSearchParams(window.location.search).get("orderId");
+  if (orderId) {
+    trackEvent("Purchase", { id: orderId, origin: "Thank You Page" });
+  }
+</script>

@@ -26,3 +26,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Wix internal agent skills (regenerate with `wix skills add`) — not part of the app
+.agents/
+skills-lock.json

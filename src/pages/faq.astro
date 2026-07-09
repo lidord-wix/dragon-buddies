@@ -1,0 +1,175 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { items } from '@wix/data';
+import { auth } from '@wix/essentials';
+import { renderRicos } from '../utils/ricos';
+
+// FAQ Q&A pairs live in the native "FAQ" CMS collection (fields: question, answer).
+// Query live at request time, elevated for permission safety. No React island in
+// this scope — the accordion is native <details>/<summary> (CSS-only). Guard the
+// SSR await: an unguarded throw truncates Astro's response stream mid-body.
+interface FaqItem {
+  id: string;
+  question: string;
+  answerHtml: string;
+}
+
+async function queryFaqItems(): Promise<FaqItem[]> {
+  try {
+    const elevatedQuery = auth.elevate(items.query);
+    const { items: results } = await elevatedQuery('FAQ').limit(200).find();
+    return results.map((item) => ({
+      id: item._id,
+      question: item.question ?? '',
+      answerHtml: renderRicos(item.answer),
+    }));
+  } catch (err) {
+    console.error('[cms:FAQ] query failed:', err);
+    return [];
+  }
+}
+
+const faqItems = await queryFaqItems();
+
+// Brand-contextual fallback so the page is never blank if the collection is
+// unseeded or the query returns nothing.
+const fallbackFaqs: FaqItem[] = [
+  {
+    id: 'fallback-1',
+    question: 'Are the baby dragons really real?',
+    answerHtml:
+      '<p>Absolutely! Every Dragon Buddy is a real, cuddly, friendly baby dragon, hand-raised with heaps of love and ready to hatch a lifetime of magic with your family.</p>',
+  },
+  {
+    id: 'fallback-2',
+    question: 'Are they safe and friendly for kids?',
+    answerHtml:
+      '<p>Yes! Our dragons are gentle, snuggly, and raised to adore children. They love games, cuddles, and rainbow-bright adventures.</p>',
+  },
+  {
+    id: 'fallback-3',
+    question: 'How do I take care of my new Dragon Buddy?',
+    answerHtml:
+      '<p>Each buddy arrives with a sparkly care guide covering feeding, playtime, and cozy sleepy spots — everything a young dragon keeper needs.</p>',
+  },
+];
+
+const displayFaqs = faqItems.length > 0 ? faqItems : fallbackFaqs;
+---
+
+<Layout title="FAQ" description="Answers to the most magical questions about adopting a Dragon Buddies baby dragon.">
+  <div class="faq-page">
+    <section class="faq-header relative overflow-hidden">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-10 md:pt-24 md:pb-14 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
+        <div class="flex flex-col gap-5">
+          <hr class="editorial-rule w-16 ml-0" />
+          <h1 class="font-display text-4xl md:text-5xl leading-tight text-ink">Frequently Asked Questions</h1>
+          <p class="text-lg text-ink-soft max-w-prose leading-relaxed">
+            Everything you and your little dragon keeper might wonder before welcoming a new buddy home.
+          </p>
+        </div>
+        <div
+          class="faq-header-image rounded-lg overflow-hidden"
+          data-decorative-slot="cmsHeader"
+          style="aspect-ratio: 4/3; background-color: var(--color-paper-warm);"
+        >
+          <img
+            src="https://static.wixstatic.com/media/f5221c_0d664b6ee9b343af96b33f8afe968c82~mv2.png"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="decorative-slot-img"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section max-w-3xl mx-auto px-6 pb-24">
+      <div class="flex flex-col gap-4">
+        {displayFaqs.map((item) => (
+          <details class="faq-item" id={`faq-${item.id}`}>
+            <summary class="faq-question">
+              <span>{item.question}</span>
+              <svg
+                class="faq-toggle"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </summary>
+            <div class="faq-answer" set:html={item.answerHtml} />
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .faq-item {
+    background-color: var(--color-cream);
+    border: 2px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 1.5rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .faq-item[open] {
+    border-color: var(--color-accent);
+    box-shadow: 0 8px 24px rgba(255, 79, 163, 0.12);
+  }
+  .faq-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+    padding: 1rem 0;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: var(--color-ink);
+  }
+  .faq-question::-webkit-details-marker {
+    display: none;
+  }
+  .faq-toggle {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--color-accent);
+    transition: transform 0.2s ease;
+  }
+  .faq-item[open] .faq-toggle {
+    transform: rotate(180deg);
+  }
+  .faq-answer {
+    padding: 0 0 1.25rem;
+    color: var(--color-ink-soft);
+    line-height: 1.65;
+  }
+  .faq-answer :global(p) {
+    margin-bottom: 0.85rem;
+  }
+  .faq-answer :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .faq-answer :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+  .faq-answer :global(ul),
+  .faq-answer :global(ol) {
+    margin: 0 0 0.85rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+</style>

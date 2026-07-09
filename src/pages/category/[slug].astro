@@ -1,0 +1,135 @@
+---
+// /category/[slug] — server-side filtered, cursor-paginated category
+// landing. Renders the same product grid as /products, but constrained to
+// one category, with breadcrumbs and a category-specific page header.
+//
+// The CategoryRail is shared with /products via transition:persist, so
+// switching categories swaps only the grid and header.
+import Layout from "../../layouts/Layout.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import CategoryRail from "../../components/CategoryRail.astro";
+import {
+  getCategoryBySlug,
+  listProductsInCategory,
+  listStoreCategories,
+} from "../../utils/categories";
+
+const PAGE_SIZE = 24;
+const { slug } = Astro.params;
+
+if (!slug) {
+  return Astro.redirect("/products");
+}
+
+const category = await getCategoryBySlug(slug);
+if (!category) {
+  return new Response("Category not found", { status: 404 });
+}
+
+const cursor = Astro.url.searchParams.get("cursor") ?? undefined;
+const page = await listProductsInCategory(category.id, {
+  limit: PAGE_SIZE,
+  cursor,
+});
+
+// Drop the Wix Gift Card app's auto-mirror products (DIGITAL stand-ins
+// tagged "Gift Card") — real purchases happen via /gift-cards.
+const productList = page.items.filter((p: any) => p.ribbon?.name !== "Gift Card");
+
+const allCategories = await listStoreCategories();
+
+const impressionContents = productList.map((p, index) => ({
+  id: p._id,
+  name: p.name,
+  price: Number(p.actualPriceRange?.minValue?.amount ?? 0),
+  currency: p.actualPriceRange?.minValue?.currency ?? undefined,
+  position: index + 1,
+}));
+
+function pageHref(c: string | null): string | null {
+  if (!c) return null;
+  const params = new URLSearchParams();
+  params.set("cursor", c);
+  return `/category/${category!.slug}?${params.toString()}`;
+}
+---
+
+<Layout
+  title={`${category.name}`}
+  description={category.description ?? `Meet our ${category.name.toLowerCase()} — real, cuddly baby dragons ready to become your family's best friend.`}
+>
+  <section class="bg-paper-warm pt-14 pb-10">
+    <div class="max-w-6xl mx-auto px-6">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/" data-astro-prefetch="hover">Home</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="/products" data-astro-prefetch="hover">Meet the Buddies</a>
+        <span aria-hidden="true">&middot;</span>
+        <span aria-current="page">{category.name}</span>
+      </nav>
+      <p class="font-display text-sm uppercase tracking-[0.18em] text-accent mb-2">
+        A dragon kind &middot; {category.name}
+      </p>
+      <h1 class="font-display text-4xl md:text-5xl font-extrabold text-ink leading-tight">
+        {category.name}
+      </h1>
+      {category.description && (
+        <p class="mt-4 max-w-2xl text-lg text-ink-soft leading-relaxed">{category.description}</p>
+      )}
+    </div>
+    {category.imageUrl && (
+      <div class="max-w-6xl mx-auto px-6 mt-6 rounded-[2rem] overflow-hidden" aria-hidden="true">
+        <img
+          src={category.imageUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    )}
+  </section>
+
+  <CategoryRail
+    categories={allCategories}
+    activeSlug={category.slug}
+    prevHref={pageHref(page.prevCursor)}
+    nextHref={pageHref(page.nextCursor)}
+  />
+
+  <section class="py-14">
+    <div class="max-w-6xl mx-auto px-6">
+      {productList.length === 0 ? (
+        <p class="text-center text-lg text-ink-soft py-16">
+          No {category.name.toLowerCase()} are hatching right now &mdash; flutter back soon for new little friends!
+        </p>
+      ) : (
+        <div class="product-grid">
+          {productList.map((product, idx) => (
+            <ProductCard product={product} index={idx} />
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</Layout>
+
+<script
+  type="application/json"
+  id="analytics-impressions"
+  is:inline
+  set:html={JSON.stringify(impressionContents)}
+/>
+<script>
+  import { trackEvent } from "../../utils/analytics";
+  function fireImpressions() {
+    const el = document.getElementById("analytics-impressions");
+    if (!el?.textContent) return;
+    trackEvent("AddProductImpression", {
+      contents: JSON.parse(el.textContent),
+      origin: "Category Page",
+    });
+  }
+  // astro:page-load fires on initial load AND after every <ClientRouter />
+  // navigation, so a single listener covers both fresh hits and swaps.
+  document.addEventListener("astro:page-load", fireImpressions);
+</script>

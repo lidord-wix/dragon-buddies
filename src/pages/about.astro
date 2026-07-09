@@ -1,0 +1,100 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { items } from '@wix/data';
+import { auth } from '@wix/essentials';
+import { renderRicos } from '../utils/ricos';
+
+// About content lives in the native "About" CMS collection (fields: title, body).
+// Query live at request time, elevated for permission safety. Guard the SSR await:
+// an unguarded throw truncates Astro's response stream mid-body.
+interface AboutContent {
+  title: string;
+  bodyHtml: string;
+}
+
+async function queryAbout(): Promise<AboutContent | null> {
+  try {
+    const elevatedQuery = auth.elevate(items.query);
+    const { items: results } = await elevatedQuery('About').limit(1).find();
+    const about = results[0];
+    if (!about) return null;
+    return {
+      title: about.title ?? '',
+      bodyHtml: renderRicos(about.body),
+    };
+  } catch (err) {
+    console.error('[cms:About] query failed:', err);
+    return null;
+  }
+}
+
+const about = await queryAbout();
+
+// Brand-contextual fallback so the page never renders empty if the collection
+// is unseeded or the query returns nothing.
+const heading = about?.title || 'The Dragon Buddies story';
+const bodyHtml =
+  about?.bodyHtml ||
+  `<p>Once upon a hatch, Dragon Buddies set out on a rainbow-bright mission: to bring
+    real, cuddly, friendly baby dragons into homes full of kids who dream big.</p>
+   <p>Every little dragon is raised with heaps of love, sparkle, and snuggles — so when
+    your buddy arrives, they are ready to become the most magical member of the family.</p>`;
+---
+
+<Layout title="About" description="The joyful story behind Dragon Buddies — real, cute, friendly baby dragons for kids.">
+  <div class="about-page">
+    <section class="about-hero relative overflow-hidden">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-10 md:pt-24 md:pb-14 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
+        <div class="flex flex-col gap-5">
+          <hr class="editorial-rule w-16 ml-0" />
+          <h1 class="font-display text-4xl md:text-5xl leading-tight text-ink">{heading}</h1>
+          <p class="text-lg text-ink-soft max-w-prose leading-relaxed">
+            Where every baby dragon is born to be your kid's most magical, friendly forever buddy.
+          </p>
+        </div>
+        <div
+          class="about-header-image rounded-lg overflow-hidden"
+          data-decorative-slot="cmsHeader"
+          style="aspect-ratio: 4/3; background-color: var(--color-paper-warm);"
+        >
+          <img
+            src="https://static.wixstatic.com/media/f5221c_0d664b6ee9b343af96b33f8afe968c82~mv2.png"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="decorative-slot-img"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-3xl mx-auto px-6 pb-24">
+      <div class="about-body prose text-ink leading-relaxed" set:html={bodyHtml} />
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .about-body :global(p) {
+    margin-bottom: 1.25rem;
+    color: var(--color-ink);
+  }
+  .about-body :global(h2),
+  .about-body :global(h3) {
+    font-family: var(--font-heading);
+    color: var(--color-ink);
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  .about-body :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+  .about-body :global(ul),
+  .about-body :global(ol) {
+    margin: 0 0 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+</style>

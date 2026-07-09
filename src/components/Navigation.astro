@@ -1,0 +1,74 @@
+---
+import CartBadge from "./CartBadge.tsx";
+import { listStoreCategories } from "../utils/categories";
+import { getGiftCardProduct } from "../utils/gift-cards";
+
+const navCategories = await listStoreCategories();
+const pathname = Astro.url.pathname;
+const shopActive = pathname === "/products" || pathname.startsWith("/category");
+
+let giftCardsEnabled = false;
+try {
+  giftCardsEnabled = (await getGiftCardProduct()) !== null;
+} catch (err) {
+  console.error("[gift-cards] nav probe failed:", err);
+}
+---
+<header class="site-nav" transition:persist="site-nav">
+  <nav class="max-w-6xl mx-auto px-6 flex items-center justify-between gap-6 py-4">
+    <a href="/" class="font-display text-lg tracking-tight">Dragon Buddies</a>
+
+    <input type="checkbox" id="nav-toggle" class="peer hidden" aria-hidden="true" />
+    <label
+      for="nav-toggle"
+      class="md:hidden inline-flex flex-col gap-[5px] cursor-pointer"
+      aria-label="Toggle navigation"
+    >
+      <span class="block h-[2px] w-6 bg-ink"></span>
+      <span class="block h-[2px] w-6 bg-ink"></span>
+      <span class="block h-[2px] w-6 bg-ink"></span>
+    </label>
+
+    <div
+      class="hidden peer-checked:flex md:flex absolute md:static top-full left-0 right-0 md:right-auto
+             flex-col md:flex-row gap-4 md:gap-6 items-start md:items-center
+             bg-paper md:bg-transparent border-b md:border-0 border-rule px-6 md:px-0 py-4 md:py-0"
+    >
+      <ul class="flex flex-col md:flex-row gap-4 md:gap-6 items-start md:items-center">
+        <li class="site-nav-item"><a href="/about">About</a></li>
+        <li class="site-nav-item"><a href="/faq">FAQ</a></li>
+        <li class={`site-nav-item${navCategories.length > 0 ? ' has-submenu' : ''}`}>
+          <a
+            href="/products"
+            class="site-nav-link"
+            data-astro-prefetch="hover"
+            aria-current={shopActive ? 'page' : undefined}
+            aria-haspopup={navCategories.length > 0 ? 'true' : undefined}
+          >Shop</a>
+          {navCategories.length > 0 && (
+            <ul class="site-nav-submenu" aria-label="Shop categories">
+              <li>
+                <a href="/products" class="site-nav-sublink" data-astro-prefetch="hover">Shop all</a>
+              </li>
+              {navCategories.map((cat) => (
+                <li>
+                  <a
+                    href={`/category/${cat.slug}`}
+                    class="site-nav-sublink"
+                    data-astro-prefetch="hover"
+                    aria-current={pathname === `/category/${cat.slug}` ? 'page' : undefined}
+                  >{cat.name}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+        <!-- nav:links -->
+        {giftCardsEnabled && <li class="site-nav-item"><a href="/gift-cards">Gift Cards</a></li>}
+      </ul>
+      <div class="nav-actions">
+        <CartBadge client:only="react" />
+      </div>
+    </div>
+  </nav>
+</header>

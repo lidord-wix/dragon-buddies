@@ -1,0 +1,53 @@
+---
+import Layout from "../layouts/Layout.astro";
+import GiftCardPurchase from "../components/GiftCardPurchase.tsx";
+import { getGiftCardProduct } from "../utils/gift-cards";
+import { resolveWixImageUrl } from "../utils/wix-image";
+
+// The probe returns null if the Wix Gift Card app is uninstalled, revoked,
+// or the dashboard's eGift Card template hasn't been configured. Redirect
+// rather than rendering an empty page — keeps stale links from showing a
+// broken UI.
+let product = null;
+try {
+  product = await getGiftCardProduct();
+} catch (err) {
+  console.error("[gift-cards] page probe failed:", err);
+}
+if (!product) return Astro.redirect("/", 302);
+
+const heroImage = resolveWixImageUrl(product.image, 800, 800);
+---
+
+<Layout title={product.name} description={product.description}>
+  <section class="gift-card-page">
+    <div class="gift-card-grid-wrap">
+      <div class="gift-card-hero-image">
+        {heroImage && (
+          <img
+            src={heroImage}
+            alt={product.image?.altText || product.name}
+            loading="lazy"
+            decoding="async"
+            width={product.image?.width ?? 800}
+            height={product.image?.height ?? 800}
+          />
+        )}
+      </div>
+
+      <div class="gift-card-body">
+        <p class="eyebrow text-accent">Gift a dragon</p>
+        <h1 class="font-display text-4xl md:text-5xl leading-tight text-ink">{product.name}</h1>
+        <p class="gift-card-lede">{product.description}</p>
+
+        <GiftCardPurchase product={product} client:load />
+
+        <p class="gift-card-fineprint">
+          Whooshed straight to your recipient's inbox with a magic redeemable
+          code — they can pick their own baby dragon buddy at checkout. Pure joy,
+          delivered.
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>
