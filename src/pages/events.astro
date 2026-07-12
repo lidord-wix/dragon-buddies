@@ -1,0 +1,248 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getUpcomingEvents } from '../utils/events';
+
+// Upcoming events come from the Wix Events business solution (queried live via
+// the @wix/events SDK). Until the Wix Events app is enabled in the dashboard,
+// getUpcomingEvents() returns a curated set of on-brand example events so this
+// page is never empty — real published events replace them automatically.
+// (See src/utils/events.ts for the query + fallback details.)
+const { events } = await getUpcomingEvents();
+
+function whenLabel(dateLabel: string, timeLabel: string): string {
+  return [dateLabel, timeLabel].filter(Boolean).join(' · ');
+}
+---
+
+<Layout
+  title="Events"
+  description="Join the Dragon Buddies clutch at our upcoming events — beauty contests, adoption days, food fairs, and more magical gatherings for little dragon keepers."
+>
+  <div class="events-page">
+    <section class="events-header relative overflow-hidden">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-10 md:pt-24 md:pb-14 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
+        <div class="flex flex-col gap-5">
+          <hr class="editorial-rule w-16 ml-0" />
+          <h1 class="font-display text-4xl md:text-5xl leading-tight text-ink">Upcoming Events</h1>
+          <p class="text-lg text-ink-soft max-w-prose leading-relaxed">
+            Beauty contests, adoption days, food fairs and more — come make magical
+            memories with your little dragon keeper and the whole Dragon Buddies clutch.
+          </p>
+        </div>
+        <div
+          class="events-header-image rounded-lg overflow-hidden"
+          data-decorative-slot="eventsHeader"
+          style="aspect-ratio: 4/3; background-color: var(--color-paper-warm);"
+        >
+          <img
+            src="https://static.wixstatic.com/media/f5221c_45136da91dde48f2a7e2132fb62fc4dc~mv2.png"
+            alt="A joyful clutch of colorful baby dragons gathered together"
+            loading="lazy"
+            decoding="async"
+            class="decorative-slot-img"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="events-section max-w-6xl mx-auto px-6 pb-24">
+      <ul class="events-grid">
+        {events.map((event) => (
+          <li>
+            <article class="event-card">
+              <div class={`event-banner theme-${event.theme}`}>
+                {event.imageUrl ? (
+                  <img
+                    src={event.imageUrl}
+                    alt={event.title}
+                    loading="lazy"
+                    decoding="async"
+                    class="event-banner-img"
+                  />
+                ) : (
+                  <span class="event-emoji" aria-hidden="true">{event.emoji}</span>
+                )}
+                <div class="event-date-badge">
+                  <span class="badge-month">{event.dateBadgeMonth}</span>
+                  {event.dateBadgeDay && <span class="badge-day">{event.dateBadgeDay}</span>}
+                </div>
+              </div>
+
+              <div class="event-body">
+                <p class="event-when">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <polyline points="12 7 12 12 15 14" />
+                  </svg>
+                  {event.startISO ? (
+                    <time datetime={event.startISO}>{whenLabel(event.dateLabel, event.timeLabel)}</time>
+                  ) : (
+                    <span>{whenLabel(event.dateLabel, event.timeLabel)}</span>
+                  )}
+                </p>
+
+                <h2 class="event-title font-display text-ink">{event.title}</h2>
+
+                <p class="event-location">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10Z" />
+                    <circle cx="12" cy="11" r="2.25" />
+                  </svg>
+                  <span>{event.location}</span>
+                </p>
+
+                {event.shortDescription && (
+                  <p class="event-desc">{event.shortDescription}</p>
+                )}
+
+                <div class="event-actions">
+                  {event.eventPageUrl ? (
+                    <a class="btn-primary event-register" href={event.eventPageUrl}>Register</a>
+                  ) : (
+                    <span class="event-savedate">Save the date</span>
+                  )}
+                </div>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.75rem;
+  }
+
+  .event-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--color-cream);
+    border: 2px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .event-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-accent);
+    box-shadow: 0 16px 34px rgba(255, 79, 163, 0.16);
+  }
+
+  /* ── Banner: Wix image when present, else candy gradient + emoji ─────────── */
+  .event-banner {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .event-banner.theme-pink {
+    background: linear-gradient(135deg, #ff4fa3 0%, #ff8fc7 100%);
+  }
+  .event-banner.theme-blue {
+    background: linear-gradient(135deg, #45c2ff 0%, #8ad9ff 100%);
+  }
+  .event-banner.theme-yellow {
+    background: linear-gradient(135deg, #ffd23f 0%, #ffe68a 100%);
+  }
+  .event-banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .event-emoji {
+    font-size: 3.5rem;
+    line-height: 1;
+    filter: drop-shadow(0 6px 10px rgba(59, 46, 90, 0.18));
+  }
+
+  .event-date-badge {
+    position: absolute;
+    top: 0.85rem;
+    left: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 3.1rem;
+    padding: 0.35rem 0.55rem;
+    background-color: var(--color-paper);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 6px 16px rgba(59, 46, 90, 0.16);
+  }
+  .badge-month {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+  }
+  .badge-day {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.35rem;
+    line-height: 1;
+    color: var(--color-ink);
+  }
+
+  /* ── Body ────────────────────────────────────────────────────────────────── */
+  .event-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.25rem 1.4rem 1.5rem;
+    flex: 1;
+  }
+  .event-when,
+  .event-location {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+  }
+  .event-when svg,
+  .event-location svg {
+    flex-shrink: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--color-accent);
+  }
+  .event-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .event-desc {
+    color: var(--color-ink-soft);
+    line-height: 1.6;
+    font-size: 0.98rem;
+  }
+  .event-actions {
+    margin-top: auto;
+    padding-top: 0.4rem;
+  }
+  .event-register {
+    padding: 0.7rem 1.6rem;
+    border-radius: var(--radius-full);
+  }
+  .event-savedate {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1.15rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-paper-warm);
+    border: 2px solid var(--color-rule);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--color-ink);
+  }
+</style>
