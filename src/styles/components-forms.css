@@ -1,0 +1,187 @@
+/* Wix Forms — Contact Us + Feedback pages.
+ * Rainbow Pop styling: chunky rounded fields, playful focus glow, candy-bright
+ * submit. Shared class prefix `wix-form-*`; feedback rating widget `feedback-*`.
+ * Field `target` keys and form wiring live in the React islands + seed script. */
+
+.wix-form-card {
+  padding: 1.75rem;
+  border: 2px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  background: var(--color-cream);
+  box-shadow: 0 14px 40px rgba(255, 79, 163, 0.1);
+}
+@media (min-width: 768px) {
+  .wix-form-card {
+    padding: 2.5rem;
+  }
+}
+
+.wix-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.wix-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.wix-form-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-ink);
+}
+.wix-form-req {
+  color: var(--color-accent);
+}
+.wix-form-optional {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--color-mute);
+}
+
+.wix-form-input {
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 2px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.wix-form-input::placeholder {
+  color: var(--color-mute);
+}
+.wix-form-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px rgba(255, 79, 163, 0.14);
+}
+.wix-form-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.wix-form-textarea {
+  resize: vertical;
+  min-height: 7rem;
+  line-height: 1.55;
+}
+
+/* Feedback rating picker — a row of chunky selectable emoji chips. */
+.feedback-ratings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.feedback-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.95rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-ink-soft);
+  background: var(--color-paper);
+  border: 2px solid var(--color-rule);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease,
+    background-color 0.15s ease, color 0.15s ease;
+}
+.feedback-rating:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--color-sky, #45c2ff);
+}
+.feedback-rating.is-selected {
+  color: var(--color-ink);
+  background: var(--color-highlight);
+  border-color: var(--color-accent);
+}
+.feedback-rating:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.feedback-rating-emoji {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.wix-form-error {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-error);
+  margin: 0;
+}
+
+.wix-form-submit {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  padding: 0.9rem 2rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: #fff;
+  background: var(--color-accent);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(255, 79, 163, 0.28);
+  transition: transform 0.12s ease, box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+.wix-form-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(255, 79, 163, 0.34);
+}
+.wix-form-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+.wix-form-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Success + dormant states share a soft celebratory card. */
+.wix-form-success,
+.wix-form-dormant {
+  text-align: center;
+  padding: 1rem 0.5rem;
+}
+.wix-form-success-headline,
+.wix-form-dormant-headline {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: var(--color-ink);
+  margin: 0 0 0.6rem 0;
+}
+.wix-form-success-detail,
+.wix-form-dormant-detail {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--color-ink-soft);
+  line-height: 1.6;
+  margin: 0 auto;
+  max-width: 32rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-rating,
+  .wix-form-submit {
+    transition: border-color 0.15s ease, background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .feedback-rating:hover:not(:disabled),
+  .wix-form-submit:hover:not(:disabled) {
+    transform: none;
+  }
+}

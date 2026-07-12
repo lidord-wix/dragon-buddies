@@ -12,6 +12,7 @@ A Wix Managed Headless site (Astro + `@wix/sdk`) — a joyful, colorful online s
 ### Business solutions (Wix apps)
 - **Wix Stores** (+ Wix eCommerce dependency) — product catalog, cart, and hosted checkout.
 - **Wix Gift Cards** — ships dormant; the `/gift-cards` page, nav link, and home teaser render only once the Gift Card app is enabled in the dashboard (Catalog → Gift Cards). No rebuild needed.
+- **Wix Forms** — powers the `/contact` and `/feedback` pages. Two forms ("Contact Us", "Feedback") live in the Wix Forms app; submissions land in the dashboard (Forms → Submissions). Provisioned via `scripts/seed-forms.mjs` (idempotent). Pages resolve the form by **name** at request time (`src/utils/wix-forms.ts`) and degrade to a friendly notice if the app/form is missing. Requires the Wix Forms app installed.
 
 ### Catalog (seeded via Wix Stores API — edit in the dashboard)
 6 dragon products across 3 categories, each with a bespoke AI-generated image:
@@ -29,6 +30,8 @@ A Wix Managed Headless site (Astro + `@wix/sdk`) — a joyful, colorful online s
 | Home | `/` | CMS + featured dragon grid |
 | About | `/about` | CMS (`About` collection) |
 | FAQ | `/faq` | CMS (`FAQ` collection) |
+| Contact | `/contact` | Wix Forms (`Contact Us` form) |
+| Feedback | `/feedback` | Wix Forms (`Feedback` form) |
 | Products | `/products` | Wix Stores |
 | Product Detail | `/products/[slug]` | Wix Stores |
 | Category | `/category/[slug]` | Wix Stores |
