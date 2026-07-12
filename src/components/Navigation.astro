@@ -2,16 +2,28 @@
 import CartBadge from "./CartBadge.tsx";
 import { listStoreCategories } from "../utils/categories";
 import { getGiftCardProduct } from "../utils/gift-cards";
+import { blogHasLivePosts } from "../utils/blog";
 
 const navCategories = await listStoreCategories();
 const pathname = Astro.url.pathname;
 const shopActive = pathname === "/products" || pathname.startsWith("/category");
+const blogActive = pathname === "/blog" || pathname.startsWith("/blog/");
 
 let giftCardsEnabled = false;
 try {
   giftCardsEnabled = (await getGiftCardProduct()) !== null;
 } catch (err) {
   console.error("[gift-cards] nav probe failed:", err);
+}
+
+// Show the Blog link only once the Wix Blog app is installed AND has published
+// posts, so the storefront never advertises an empty blog. Same pattern as the
+// dashboard-gated Gift Cards link above.
+let blogEnabled = false;
+try {
+  blogEnabled = await blogHasLivePosts();
+} catch (err) {
+  console.error("[blog] nav probe failed:", err);
 }
 ---
 <header class="site-nav" transition:persist="site-nav">
@@ -36,6 +48,7 @@ try {
     >
       <ul class="flex flex-col md:flex-row gap-4 md:gap-6 items-start md:items-center">
         <li class="site-nav-item"><a href="/about">About</a></li>
+        <li class="site-nav-item"><a href="/events">Events</a></li>
         <li class="site-nav-item"><a href="/faq">FAQ</a></li>
         <li class="site-nav-item"><a href="/contact">Contact</a></li>
         <li class="site-nav-item"><a href="/feedback">Feedback</a></li>
@@ -66,6 +79,11 @@ try {
           )}
         </li>
         <!-- nav:links -->
+        {blogEnabled && (
+          <li class="site-nav-item">
+            <a href="/blog" data-astro-prefetch="hover" aria-current={blogActive ? 'page' : undefined}>Blog</a>
+          </li>
+        )}
         {giftCardsEnabled && <li class="site-nav-item"><a href="/gift-cards">Gift Cards</a></li>}
       </ul>
       <div class="nav-actions">

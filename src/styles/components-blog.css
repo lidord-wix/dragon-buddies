@@ -1,0 +1,234 @@
+/* ── Blog (Dragon Diaries) ─────────────────────────────────────────────────
+   List cards + single-post reading view for the Wix Blog vertical. Follows the
+   "Rainbow Pop" system: chunky rounded frames, playful shadows, candy-bright
+   topic gradients on cover placeholders when a post has no cover image. */
+
+/* Topic badge — small candy pill above each title. */
+.blog-topic {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-paper));
+  border-radius: var(--radius-full);
+  padding: 0.3rem 0.85rem;
+}
+
+.blog-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.85rem;
+  color: var(--color-mute);
+  font-weight: 600;
+}
+
+/* ── Cover frames ─────────────────────────────────────────────────────────── */
+.blog-cover {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Default rainbow wash; per-topic gradients override below. */
+  background: linear-gradient(135deg, var(--color-accent), var(--color-highlight));
+}
+.blog-cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.blog-cover-glyph {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  filter: drop-shadow(0 4px 10px rgba(59, 46, 90, 0.25));
+  line-height: 1;
+}
+
+/* Per-topic cover gradients (class = "topic-" + a-z of the topic name). */
+.topic-news        { background: linear-gradient(135deg, #FF4FA3, #FFD23F); }
+.topic-careguides  { background: linear-gradient(135deg, #45C2FF, #A56BFF); }
+.topic-choosingyourbuddy { background: linear-gradient(135deg, #FFD23F, #FF4FA3); }
+.topic-funplay     { background: linear-gradient(135deg, #45C2FF, #FF4FA3); }
+.topic-dragondiaries { background: linear-gradient(135deg, #A56BFF, #45C2FF); }
+
+/* ── Featured post (first in the list) ────────────────────────────────────── */
+.blog-featured {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  background: var(--color-cream);
+  border: 2px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  text-decoration: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+@media (min-width: 768px) {
+  .blog-featured {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 2.5rem;
+    padding: 1.5rem;
+  }
+}
+.blog-cover--featured {
+  aspect-ratio: 4 / 3;
+}
+.blog-featured-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  align-items: flex-start;
+}
+.blog-featured:hover,
+.blog-featured:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 14px 34px rgba(255, 79, 163, 0.15);
+  transform: translateY(-3px);
+}
+
+/* ── Card grid ────────────────────────────────────────────────────────────── */
+.blog-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+}
+@media (min-width: 640px) {
+  .blog-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .blog-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.blog-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-cream);
+  border: 2px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  text-decoration: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.blog-card .blog-cover {
+  border-radius: 0;
+}
+.blog-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  align-items: flex-start;
+  padding: 1.25rem;
+}
+.blog-card:hover,
+.blog-card:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 12px 28px rgba(255, 79, 163, 0.14);
+  transform: translateY(-3px);
+}
+
+/* ── Single post ──────────────────────────────────────────────────────────── */
+.blog-back {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+.blog-back:hover { text-decoration: underline; }
+
+.blog-post-cover {
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+.blog-post-cover-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  aspect-ratio: 16 / 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-accent), var(--color-highlight));
+  box-shadow: 0 16px 40px rgba(59, 46, 90, 0.12);
+}
+/* Inherit the topic gradient set on the parent .blog-post-cover. */
+.blog-post-cover.topic-news .blog-post-cover-frame        { background: linear-gradient(135deg, #FF4FA3, #FFD23F); }
+.blog-post-cover.topic-careguides .blog-post-cover-frame  { background: linear-gradient(135deg, #45C2FF, #A56BFF); }
+.blog-post-cover.topic-choosingyourbuddy .blog-post-cover-frame { background: linear-gradient(135deg, #FFD23F, #FF4FA3); }
+.blog-post-cover.topic-funplay .blog-post-cover-frame     { background: linear-gradient(135deg, #45C2FF, #FF4FA3); }
+.blog-post-cover.topic-dragondiaries .blog-post-cover-frame { background: linear-gradient(135deg, #A56BFF, #45C2FF); }
+.blog-post-cover-frame > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* This is a plain global stylesheet (imported in Layout.astro), so it uses
+   ordinary descendant selectors — NOT Astro's `:global()`, which is only valid
+   inside a scoped <style> block. The article body is injected via set:html, so
+   these rules target the real elements under .blog-body directly. */
+.blog-body {
+  font-size: 1.075rem;
+}
+.blog-body p {
+  margin-bottom: 1.25rem;
+  color: var(--color-ink);
+}
+.blog-body h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--color-ink);
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
+}
+.blog-body a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+.blog-body ul,
+.blog-body ol {
+  margin: 0 0 1.25rem 0;
+  padding-left: 1.5rem;
+  color: var(--color-ink);
+  list-style-position: outside;
+}
+.blog-body ul {
+  list-style: disc;
+}
+.blog-body ol {
+  list-style: decimal;
+}
+.blog-body li {
+  display: list-item;
+  margin-bottom: 0.5rem;
+}
+.blog-body li::marker {
+  color: var(--color-accent);
+}
+.blog-body li p {
+  margin-bottom: 0;
+}
+.blog-body blockquote {
+  border-left: 4px solid var(--color-accent);
+  padding-left: 1.25rem;
+  margin: 0 0 1.25rem;
+  color: var(--color-ink-soft);
+  font-style: italic;
+}
+
+.blog-post-footer {
+  margin-top: 3rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--color-rule);
+}

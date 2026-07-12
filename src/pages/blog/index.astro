@@ -1,0 +1,118 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { listBlogPosts } from "../../utils/blog";
+
+// Posts come from the Wix Blog app when it is installed; otherwise the curated
+// fallback set renders so the page is never blank. Guard the SSR await — an
+// unguarded throw truncates Astro's response stream mid-body.
+let blogPosts: Awaited<ReturnType<typeof listBlogPosts>> = [];
+try {
+  blogPosts = await listBlogPosts();
+} catch (err) {
+  console.error("[blog] listing failed:", err);
+}
+
+const dateFmt = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+function formatDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : dateFmt.format(d);
+}
+
+const [featured, ...rest] = blogPosts;
+---
+
+<Layout
+  title="Dragon Diaries"
+  description="Care guides, playtime ideas, and rainbow-bright news from the Dragon Buddies nest — everything a young dragon keeper needs."
+>
+  <div class="blog-page">
+    <section class="blog-header relative overflow-hidden">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-10 md:pt-24 md:pb-14 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
+        <div class="flex flex-col gap-5">
+          <hr class="editorial-rule w-16 ml-0" />
+          <h1 class="font-display text-4xl md:text-5xl leading-tight text-ink">Dragon Diaries</h1>
+          <p class="text-lg text-ink-soft max-w-prose leading-relaxed">
+            Care guides, playtime ideas, and rainbow-bright news straight from the nest —
+            written for young dragon keepers and their grown-ups.
+          </p>
+        </div>
+        <div
+          class="blog-header-image rounded-lg overflow-hidden"
+          data-decorative-slot="cmsHeader"
+          style="aspect-ratio: 4/3; background-color: var(--color-paper-warm);"
+        >
+          <img
+            src="https://static.wixstatic.com/media/f5221c_45136da91dde48f2a7e2132fb62fc4dc~mv2.png"
+            alt=""
+            loading="eager"
+            decoding="async"
+            class="decorative-slot-img"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 pb-24">
+      {blogPosts.length === 0 ? (
+        <p class="text-center text-lg text-ink-soft py-16">
+          Our story-nest is quiet right now &mdash; fresh dragon tales are hatching soon.
+          Flutter back shortly!
+        </p>
+      ) : (
+        <div class="flex flex-col gap-12">
+          {featured && (
+            <a href={`/blog/${featured.slug}`} class="blog-featured">
+              <div class={`blog-cover blog-cover--featured topic-${featured.topic.replace(/[^a-z]/gi, "").toLowerCase()}`}>
+                {featured.coverImageUrl ? (
+                  <img src={featured.coverImageUrl} alt="" loading="eager" decoding="async" />
+                ) : (
+                  <span class="blog-cover-glyph" aria-hidden="true">🐉</span>
+                )}
+              </div>
+              <div class="blog-featured-body">
+                <span class="blog-topic">{featured.topic}</span>
+                <h2 class="font-display text-2xl md:text-3xl text-ink leading-tight">{featured.title}</h2>
+                <p class="text-ink-soft leading-relaxed">{featured.excerpt}</p>
+                <div class="blog-meta">
+                  <span>{formatDate(featured.publishedDate)}</span>
+                  <span aria-hidden="true">•</span>
+                  <span>{featured.minutesToRead} min read</span>
+                </div>
+              </div>
+            </a>
+          )}
+
+          {rest.length > 0 && (
+            <div class="blog-grid">
+              {rest.map((post) => (
+                <a href={`/blog/${post.slug}`} class="blog-card">
+                  <div class={`blog-cover topic-${post.topic.replace(/[^a-z]/gi, "").toLowerCase()}`}>
+                    {post.coverImageUrl ? (
+                      <img src={post.coverImageUrl} alt="" loading="lazy" decoding="async" />
+                    ) : (
+                      <span class="blog-cover-glyph" aria-hidden="true">🐉</span>
+                    )}
+                  </div>
+                  <div class="blog-card-body">
+                    <span class="blog-topic">{post.topic}</span>
+                    <h3 class="font-display text-xl text-ink leading-snug">{post.title}</h3>
+                    <p class="text-ink-soft text-sm leading-relaxed">{post.excerpt}</p>
+                    <div class="blog-meta">
+                      <span>{formatDate(post.publishedDate)}</span>
+                      <span aria-hidden="true">•</span>
+                      <span>{post.minutesToRead} min read</span>
+                    </div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  </div>
+</Layout>
