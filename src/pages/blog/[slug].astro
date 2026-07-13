@@ -1,0 +1,65 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getBlogPostBySlug } from "../../utils/blog";
+
+const { slug } = Astro.params;
+
+// Live Wix Blog post when the app is installed; curated fallback otherwise.
+// Guard the SSR await so a query throw can't truncate the response stream.
+let post: Awaited<ReturnType<typeof getBlogPostBySlug>> = null;
+try {
+  post = slug ? await getBlogPostBySlug(slug) : null;
+} catch (err) {
+  console.error(`[blog] detail failed for "${slug}":`, err);
+}
+
+if (!post) {
+  return Astro.redirect("/blog", 302);
+}
+
+const dateFmt = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const d = new Date(post.publishedDate);
+const formattedDate = Number.isNaN(d.getTime()) ? "" : dateFmt.format(d);
+const topicClass = `topic-${post.topic.replace(/[^a-z]/gi, "").toLowerCase()}`;
+---
+
+<Layout title={post.title} description={post.excerpt}>
+  <article class="blog-post">
+    <header class="blog-post-header">
+      <div class="max-w-3xl mx-auto px-6 pt-16 md:pt-24 flex flex-col gap-5 items-start">
+        <a href="/blog" class="blog-back">← All Dragon Diaries</a>
+        <span class="blog-topic">{post.topic}</span>
+        <h1 class="font-display text-4xl md:text-5xl leading-tight text-ink">{post.title}</h1>
+        <div class="blog-meta">
+          <span>{formattedDate}</span>
+          <span aria-hidden="true">•</span>
+          <span>{post.minutesToRead} min read</span>
+        </div>
+      </div>
+    </header>
+
+    <div class={`blog-post-cover ${topicClass}`}>
+      <div class="max-w-3xl mx-auto px-6">
+        <div class="blog-post-cover-frame">
+          {post.coverImageUrl ? (
+            <img src={post.coverImageUrl} alt="" loading="eager" decoding="async" />
+          ) : (
+            <span class="blog-cover-glyph" aria-hidden="true">🐉</span>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-6 pb-24">
+      <div class="blog-body prose text-ink leading-relaxed" set:html={post.bodyHtml} />
+
+      <div class="blog-post-footer">
+        <a href="/blog" class="blog-back">← Back to all Dragon Diaries</a>
+      </div>
+    </div>
+  </article>
+</Layout>

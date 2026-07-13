@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+import FeedbackForm from '../components/FeedbackForm.tsx';
+import { getFormId, FEEDBACK_FORM_NAME } from '../utils/wix-forms';
+
+// Feedback submissions flow into the "Feedback" Wix Form (Wix Forms app →
+// Submissions in the dashboard). Resolve the form ID by name at request time;
+// if it isn't provisioned yet, the page degrades to a friendly notice instead
+// of a broken form. Guard the SSR await so a failure never truncates the stream.
+let formId: string | null = null;
+try {
+  formId = await getFormId(FEEDBACK_FORM_NAME);
+} catch (err) {
+  console.error('[feedback] form resolve failed:', err);
+}
+---
+
+<Layout title="Feedback" description="Share your Dragon Buddies experience — your sparkle helps our baby dragons grow even friendlier.">
+  <div class="content-page">
+    <section class="content-header relative overflow-hidden">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-10 md:pt-24 md:pb-14 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
+        <div class="flex flex-col gap-5">
+          <hr class="editorial-rule w-16 ml-0" />
+          <h1 class="font-display text-4xl md:text-5xl leading-tight text-ink">Share your sparkle</h1>
+          <p class="text-lg text-ink-soft max-w-prose leading-relaxed">
+            How magical has your Dragon Buddies adventure been? Your feedback helps us make every
+            hatchling friendlier, cuddlier, and more wonderful.
+          </p>
+        </div>
+        <div
+          class="content-header-image rounded-lg overflow-hidden"
+          data-decorative-slot="cmsHeader"
+          style="aspect-ratio: 4/3; background-color: var(--color-paper-warm);"
+        >
+          <img
+            src="https://static.wixstatic.com/media/f5221c_0d664b6ee9b343af96b33f8afe968c82~mv2.png"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="decorative-slot-img"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-2xl mx-auto px-6 pb-24">
+      <div class="wix-form-card">
+        {formId ? (
+          <FeedbackForm client:only="react" formId={formId} />
+        ) : (
+          <div class="wix-form-dormant">
+            <p class="wix-form-dormant-headline">Our feedback box is being set up 🐣</p>
+            <p class="wix-form-dormant-detail">
+              The feedback form isn't quite ready yet. Please check back soon — we'd love to hear what you think!
+            </p>
+          </div>
+        )}
+      </div>
+    </section>
+  </div>
+</Layout>

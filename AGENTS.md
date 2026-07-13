@@ -13,6 +13,8 @@ A Wix Managed Headless site (Astro + `@wix/sdk`) — a joyful, colorful online s
 - **Wix Stores** (+ Wix eCommerce dependency) — product catalog, cart, and hosted checkout.
 - **Wix Members** (`@wix/members`) — member login/logout + the `/account` member area (profile, owned dragons, order tracking). See **Member login** below.
 - **Wix Gift Cards** — ships dormant; the `/gift-cards` page, nav link, and home teaser render only once the Gift Card app is enabled in the dashboard (Catalog → Gift Cards). No rebuild needed.
+- **Wix Forms** — powers the `/contact` and `/feedback` pages. Two forms ("Contact Us", "Feedback") live in the Wix Forms app; submissions land in the dashboard (Forms → Submissions). Provisioned via `scripts/seed-forms.mjs` (idempotent). Pages resolve the form by **name** at request time (`src/utils/wix-forms.ts`) and degrade to a friendly notice if the app/form is missing. Requires the Wix Forms app installed.
+- **Wix Blog** — powers the `/blog` "Dragon Diaries" section. The `/blog` list + `/blog/[slug]` detail pages query published posts live via `@wix/blog`; the nav/footer Blog link appears only once there are published posts. Falls back to a curated post set (`src/data/blog-posts.ts`) if the app is ever disabled. Posts are editable in the dashboard (or re-seed via the dev-only `/api/seed-blog` route — see below).
 
 ### Catalog (seeded via Wix Stores API — edit in the dashboard)
 6 dragon products across 3 categories, each with a bespoke AI-generated image:
@@ -24,12 +26,20 @@ A Wix Managed Headless site (Astro + `@wix/sdk`) — a joyful, colorful online s
 - **About** collection — 1 item: the Dragon Buddies brand story.
 - **FAQ** collection — 5 kid/parent Q&A items.
 
+### Blog posts (Wix Blog — edit in the dashboard)
+6 dragon-themed "Dragon Diaries" posts (welcome, care guides, feeding, choosing a buddy, playtime, home prep). Re-seed a fresh site by enabling Wix Blog, running `npm run dev`, and hitting `/api/seed-blog?secret=hatch-the-dragons` (dev-only; 404 in production).
+
 ### Pages
 | Page | Route | Source |
 |------|-------|--------|
 | Home | `/` | CMS + featured dragon grid |
 | About | `/about` | CMS (`About` collection) |
 | FAQ | `/faq` | CMS (`FAQ` collection) |
+| Contact | `/contact` | Wix Forms (`Contact Us` form) |
+| Feedback | `/feedback` | Wix Forms (`Feedback` form) |
+| Blog | `/blog` | Wix Blog |
+| Blog Post | `/blog/[slug]` | Wix Blog |
+| Events | `/events` | Wix Events |
 | Products | `/products` | Wix Stores |
 | Product Detail | `/products/[slug]` | Wix Stores |
 | Category | `/category/[slug]` | Wix Stores |
