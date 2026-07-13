@@ -1,0 +1,125 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import OrderCard from "../../components/OrderCard.astro";
+import { getCurrentMember } from "../../utils/member";
+import {
+  listMemberOrders,
+  ownedProductIds,
+  fetchProductsByIds,
+} from "../../utils/member-orders";
+
+// Gate: no session → bounce through the integration's OAuth login, then come
+// straight back here. getCurrentMember() is null both when signed out AND on a
+// transient failure; either way the login round-trip is the right recovery.
+const member = await getCurrentMember();
+if (!member) {
+  return Astro.redirect("/api/auth/login?returnToUrl=/account");
+}
+
+const memberOrders = await listMemberOrders(member.id);
+const ownedDragons = await fetchProductsByIds(ownedProductIds(memberOrders));
+const recentOrders = memberOrders.slice(0, 3);
+
+const memberSince = member.memberSince
+  ? new Date(member.memberSince).toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+    })
+  : null;
+const initial = member.displayName.charAt(0).toUpperCase();
+---
+
+<Layout
+  title="My Nest"
+  description="Your Dragon Buddies account — profile, adopted dragons, and order status."
+>
+  <div class="account-page">
+    <section class="account-hero">
+      <div class="max-w-6xl mx-auto px-6 py-12 md:py-16">
+        <hr class="editorial-rule w-16 ml-0 mb-5" />
+        <div class="account-hero-row">
+          <div class="account-identity">
+            <div class="account-avatar" aria-hidden="true">
+              {member.photoUrl ? (
+                <img src={member.photoUrl} alt="" />
+              ) : (
+                <span>{initial}</span>
+              )}
+            </div>
+            <div>
+              <h1 class="font-display text-3xl md:text-4xl text-ink leading-tight">
+                Welcome back, {member.displayName}! 🐉
+              </h1>
+              <p class="account-meta">
+                {member.email && <span>{member.email}</span>}
+                {memberSince && <span>Dragon Keeper since {memberSince}</span>}
+              </p>
+            </div>
+          </div>
+          <form method="POST" action="/api/auth/logout?returnToUrl=/" data-astro-reload>
+            <button type="submit" class="btn-secondary account-logout">Log out</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 pb-6">
+      <div class="account-stats">
+        <div class="account-stat">
+          <span class="account-stat-num">{ownedDragons.length}</span>
+          <span class="account-stat-label">Dragons in your family</span>
+        </div>
+        <div class="account-stat">
+          <span class="account-stat-num">{memberOrders.length}</span>
+          <span class="account-stat-label">Adoptions to date</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 py-8">
+      <div class="account-section-head">
+        <h2 class="font-display text-2xl md:text-3xl text-ink">Your dragon family</h2>
+        {ownedDragons.length > 0 && (
+          <a href="/products" class="account-section-link">Adopt another →</a>
+        )}
+      </div>
+      {ownedDragons.length === 0 ? (
+        <div class="account-empty">
+          <p class="text-4xl mb-2" aria-hidden="true">🥚</p>
+          <p class="text-lg text-ink-soft">
+            Your nest is waiting for its first buddy! When you adopt a dragon,
+            it will appear right here.
+          </p>
+          <a href="/products" class="btn-primary mt-4">Meet the Buddies</a>
+        </div>
+      ) : (
+        <div class="product-grid">
+          {ownedDragons.map((product) => (
+            <ProductCard product={product} />
+          ))}
+        </div>
+      )}
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 py-8 pb-24">
+      <div class="account-section-head">
+        <h2 class="font-display text-2xl md:text-3xl text-ink">Recent adoptions</h2>
+        {memberOrders.length > 3 && (
+          <a href="/account/orders" class="account-section-link">See all orders →</a>
+        )}
+      </div>
+      {recentOrders.length === 0 ? (
+        <div class="account-empty">
+          <p class="text-lg text-ink-soft">No adoptions yet — the adventure awaits!</p>
+        </div>
+      ) : (
+        <div class="account-order-list">
+          {recentOrders.map((order) => (
+            <OrderCard order={order} />
+          ))}
+        </div>
+      )}
+    </section>
+  </div>
+</Layout>

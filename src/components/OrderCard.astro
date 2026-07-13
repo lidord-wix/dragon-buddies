@@ -1,0 +1,60 @@
+---
+import { orderJourney, type MemberOrder } from "../utils/member-orders";
+
+interface Props {
+  order: MemberOrder;
+}
+
+const { order } = Astro.props;
+const journey = orderJourney(order);
+
+const placed = order.createdDate
+  ? new Date(order.createdDate).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    })
+  : null;
+---
+
+<article class="order-card" data-cancelled={journey.cancelled ? "true" : undefined}>
+  <header class="order-card-head">
+    <div>
+      <p class="order-card-number">Order #{order.number}</p>
+      {placed && <p class="order-card-date">Placed {placed}</p>}
+    </div>
+    {order.total && <p class="order-card-total">{order.total}</p>}
+  </header>
+
+  <p class="order-card-status">
+    <span class="order-card-status-emoji" aria-hidden="true">{journey.emoji}</span>
+    <span>{journey.headline}</span>
+  </p>
+
+  {!journey.cancelled && (
+    <ol class="order-track" aria-label="Order progress">
+      {journey.steps.map((step, i) => (
+        <li
+          class="order-track-step"
+          data-reached={step.reached ? "true" : undefined}
+          data-current={step.current ? "true" : undefined}
+        >
+          <span class="order-track-dot" aria-hidden="true">{step.reached ? "✓" : i + 1}</span>
+          <span class="order-track-label">{step.label}</span>
+        </li>
+      ))}
+    </ol>
+  )}
+
+  <ul class="order-items">
+    {order.lineItems.map((item) => (
+      <li class="order-item">
+        <div class="order-item-thumb" aria-hidden={item.imageUrl ? undefined : "true"}>
+          {item.imageUrl ? <img src={item.imageUrl} alt={item.name} loading="lazy" /> : "🐉"}
+        </div>
+        <span class="order-item-name">{item.name}</span>
+        {item.quantity > 1 && <span class="order-item-qty">×{item.quantity}</span>}
+      </li>
+    ))}
+  </ul>
+</article>
