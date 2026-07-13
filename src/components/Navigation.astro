@@ -2,12 +2,19 @@
 import CartBadge from "./CartBadge.tsx";
 import { listStoreCategories } from "../utils/categories";
 import { getGiftCardProduct } from "../utils/gift-cards";
+import { isLoggedIn } from "../utils/member";
 import { blogHasLivePosts } from "../utils/blog";
 
 const navCategories = await listStoreCategories();
 const pathname = Astro.url.pathname;
 const shopActive = pathname === "/products" || pathname.startsWith("/category");
 const blogActive = pathname === "/blog" || pathname.startsWith("/blog/");
+
+// Local, network-free session check (see utils/member.ts). Logged-out visitors
+// get a "Log in" link into the integration's OAuth flow; members get a link to
+// their nest (logout lives inside /account, keeping the persisted header lean).
+const loggedIn = isLoggedIn();
+const accountActive = pathname.startsWith("/account");
 
 let giftCardsEnabled = false;
 try {
@@ -85,6 +92,13 @@ try {
           </li>
         )}
         {giftCardsEnabled && <li class="site-nav-item"><a href="/gift-cards">Gift Cards</a></li>}
+        <li class="site-nav-item">
+          {loggedIn ? (
+            <a href="/account" aria-current={accountActive ? 'page' : undefined}>My Nest</a>
+          ) : (
+            <a href="/api/auth/login?returnToUrl=/account">Log in</a>
+          )}
+        </li>
       </ul>
       <div class="nav-actions">
         <CartBadge client:only="react" />
